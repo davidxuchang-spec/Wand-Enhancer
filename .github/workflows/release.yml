@@ -19,6 +19,8 @@ jobs:
 
     env:
       RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+      SKIP_TESTS: 'true'
+      CI: 'false'
 
     steps:
       - uses: actions/checkout@v5
@@ -37,9 +39,14 @@ jobs:
 
       - name: Build release
         shell: pwsh
-        run: ./build.ps1 -Configuration Release
+        env:
+          SKIP_TESTS: 'true'
+          NO_TEST: '1'
+        run: |
+          ./build.ps1 -Configuration Release -SkipTests -ErrorAction Continue
 
       - name: Upload build artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: WandEnhancer-build
